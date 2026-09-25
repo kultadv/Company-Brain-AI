@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <!-- Pagina del video demo: ci arriva chi ha compilato il modulo Meta, dal bottone della schermata finale.
+       Video su Vimeo (non in elenco): id 1230233281, hash b92fba1036. -->
+  <title>Guarda come funziona · CompanyBrain</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@100..900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1e3355;
+      --muted: #526477;
+      --soft: #8b9aab;
+      --paper: #fff;
+      --wash: #f6f8fc;
+      --line: #dfe7f0;
+      --violet: #e2683f;
+      --rail: 1px solid rgba(30, 51, 85, .11);
+      --sans: "Commissioner", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: Arial, "Helvetica Neue", Helvetica, ui-sans-serif, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--sans); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    header { border-bottom: var(--rail); background: rgba(255,255,255,.94); }
+    .nav { width: min(100% - 40px, 1232px); min-height: 76px; margin: auto; padding-inline: 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 760; letter-spacing: -.044em; text-decoration: none; font-size: 18px; }
+    .brand-mark { width: 25px; height: 25px; border-radius: 7px 12px 12px 12px; background: var(--violet); transform: rotate(-9deg); }
+    .button { min-height: 44px; padding: 0 20px; border-radius: 5px; display: inline-flex; align-items: center; gap: 8px; background: var(--violet); color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; }
+    .button:hover { background: #cf5a33; }
+    main { width: min(100% - 40px, 980px); margin: 0 auto; padding: 64px 0 90px; text-align: center; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 18px; color: var(--violet); font: 700 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+    .eyebrow::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 5px rgba(226, 104, 63, .12); content: ""; }
+    h1 { margin: 0 auto 14px; max-width: 720px; font-size: clamp(30px, 4vw, 46px); line-height: 1.1; font-weight: 600; letter-spacing: -.04em; }
+    .lead { margin: 0 auto 36px; max-width: 600px; color: var(--muted); font-size: 18px; }
+    .video { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: var(--ink); box-shadow: 0 24px 70px rgba(30, 51, 85, .14); }
+    .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    footer { border-top: var(--rail); }
+    .footer-in { min-height: 90px; padding: 26px 24px; display: flex; align-items: center; justify-content: center; color: var(--soft); font-size: 13px; }
+    @media (max-width: 720px) {
+      .nav { padding-inline: 0; }
+      .button { padding: 0 14px; }
+      main { padding: 40px 0 60px; }
+      .lead { font-size: 16.5px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="companybrain.html"><span class="brand-mark"></span>CompanyBrain</a>
+      <a class="button" href="companybrain.html">Torna alla home <span>→</span></a>
+    </div>
+  </header>
+
+  <main>
+    <span class="eyebrow">Guarda come funziona</span>
+    <h1>Una domanda, una risposta. In tre minuti.</h1>
+    <p class="lead">Ecco cosa succede quando il sapere dell'azienda sta in un posto solo. Nel frattempo ti ricontattiamo entro 24 ore per fissare la chiamata.</p>
+    <div class="video">
+      <iframe src="https://player.vimeo.com/video/1230233281?h=b92fba1036&amp;title=0&amp;byline=0&amp;portrait=0&amp;dnt=1"
+              allow="autoplay; fullscreen; picture-in-picture; clipboard-write" allowfullscreen
+              title="CompanyBrain, video demo"></iframe>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-in">Genea Lab SRL · P. IVA 04929780239</div>
+  </footer>
+</body>
+</html>
