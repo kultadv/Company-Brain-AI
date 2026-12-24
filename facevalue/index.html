@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>facevalue, the Expense Tracker</title>
+<meta name="description" content="L'app per iPhone che ti fa segnare una spesa in pochi secondi e ti fa vedere dove va il tuo mese.">
+<meta name="theme-color" content="#ff5022">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 220'%3E%3Crect width='220' height='220' rx='50' fill='%23f4f4f4'/%3E%3CclipPath id='a'%3E%3Cpath d='M0 0h220v148H0z'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23a)'%3E%3Ccircle cx='110' cy='108' r='62' fill='%23ff5022'/%3E%3Ccircle cx='89.5' cy='96' r='7.5' fill='%23fff'/%3E%3Ccircle cx='130.5' cy='96' r='7.5' fill='%23fff'/%3E%3C/g%3E%3Crect x='33' y='144' width='154' height='14' rx='7' fill='%23242424'/%3E%3C/svg%3E">
+<style>
+:root {
+  --carta: #f6f4eb; --nero: #12110f; --rosso: #ff5022; --giallo: #ffd21d;
+  --blu: #0053d6; --verde: #148057; --rosa: #db3370;
+  --lato: clamp(20px, 5vw, 72px);
+  --sopra: clamp(72px, 10vw, 144px);
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { background: var(--carta); color: var(--nero); font: 500 18px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: 4px; }
+h1, h2, h3 { font-weight: 700; text-wrap: balance; }
+h1 { font-size: clamp(56px, 9.6vw, 148px); line-height: .92; letter-spacing: -.045em; }
+h2 { font-size: clamp(38px, 5.6vw, 82px); line-height: 1; letter-spacing: -.04em; max-width: 15ch; }
+h3 { font-size: clamp(25px, 2.5vw, 36px); line-height: 1.1; letter-spacing: -.03em; }
+p { text-wrap: pretty; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+.dentro { max-width: 1320px; margin: 0 auto; padding: 0 var(--lato); }
+section { padding: var(--sopra) 0; }
+.grande { font-size: clamp(20px, 1.9vw, 26px); line-height: 1.42; letter-spacing: -.01em; }
+.rosso { background: var(--rosso); } .giallo { background: var(--giallo); }
+.nero { background: var(--nero); color: var(--carta); }
+
+/* Testata */
+.testata { position: sticky; top: 0; z-index: 10; background: var(--rosso); border-bottom: 1.5px solid var(--nero); }
+.testata .dentro { display: flex; align-items: center; gap: 28px; min-height: 60px; font-size: 16px; font-weight: 700; }
+.testata a { text-decoration: none; padding: 10px 0; }
+.testata a:hover { text-decoration: underline; }
+.nome { font-size: 24px; letter-spacing: -.045em; margin-right: auto; }
+
+/* Telefono */
+.telefono { position: relative; width: min(100%, 330px); aspect-ratio: 402 / 874; border-radius: 52px; background: var(--nero); padding: 9px; box-shadow: 0 0 0 1.5px #3a3833, 0 34px 60px -24px rgb(18 17 15 / .5); }
+.telefono::after { content: ""; position: absolute; top: 21px; left: 50%; width: 29%; height: 3.6%; transform: translateX(-50%); background: #000; border-radius: 99px; }
+.schermo { position: absolute; inset: 9px; overflow: hidden; border-radius: 43px; background: var(--carta); }
+.schermo > img { width: 100%; }
+
+/* Apertura */
+.apertura { padding: 0; overflow: hidden; }
+.apertura .dentro { display: grid; grid-template-columns: 1fr minmax(260px, 370px); gap: 40px; align-items: end; min-height: min(860px, calc(100svh - 62px)); }
+.apertura .testo { align-self: center; padding: 56px 0; }
+.apertura p { max-width: 29ch; margin-top: 32px; font-weight: 700; }
+.apertura .telefono { width: 100%; margin-bottom: -150px; margin-top: 56px; }
+.azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 38px; font-weight: 700; }
+.bottone { background: var(--nero); color: var(--carta); text-decoration: none; padding: 17px 26px; }
+.bottone:hover { background: var(--carta); color: var(--nero); }
+
+/* Lettera */
+.lettera { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 7vw; }
+.lettera .corpo > * + * { margin-top: 1.1em; }
+
+/* Abitudine */
+.conto { display: grid; grid-template-columns: minmax(280px, 5fr) 7fr; gap: 48px 7vw; align-items: end; margin-top: 64px; }
+.conto label { display: flex; justify-content: space-between; gap: 20px; font-weight: 700; font-size: 20px; }
+.conto label + input { margin: 14px 0 34px; }
+input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; height: 44px; background: linear-gradient(var(--carta), var(--carta)) center / 100% 3px no-repeat; cursor: pointer; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; background: var(--rosso); border-radius: 50%; }
+input[type=range]::-moz-range-thumb { width: 30px; height: 30px; border: 0; background: var(--rosso); border-radius: 50%; }
+.cifre { display: block; width: 100%; height: clamp(96px, 17vw, 236px); color: var(--giallo); }
+.conto .esito { font-weight: 700; margin-bottom: 18px; }
+
+/* Tentativi */
+.tentativi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 40px; margin-top: 64px; }
+.tentativi div { border-top: 1.5px solid; padding: 18px 0 32px; }
+.tentativi p { margin-top: 14px; }
+.chiusa { margin-top: 48px; max-width: 32ch; font-weight: 700; }
+
+/* Come funziona */
+.gesto { display: grid; grid-template-columns: 1fr minmax(0, 300px) minmax(0, 300px); gap: 40px 4vw; align-items: start; }
+.gesto ol { list-style: none; padding: 0; margin-top: 44px; }
+.gesto li { border-top: 1.5px solid; padding: 18px 0 26px; max-width: 46ch; }
+.gesto li p { margin-top: 8px; }
+.gesto .telefono + .telefono { margin-top: 88px; }
+
+/* Grafici */
+.leggere { display: grid; grid-template-columns: minmax(0, 370px) 1fr; gap: 9vw; margin-top: 40px; }
+.leggere .fermo { position: sticky; top: 84px; align-self: start; display: grid; place-items: center; height: calc(100svh - 104px); }
+.leggere .telefono { width: auto; height: min(100%, 780px); }
+#scorri { transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
+.leggere .barra { position: absolute; left: 0; bottom: 0; }
+.voce { min-height: 72svh; display: flex; flex-direction: column; justify-content: center; }
+.voce h3 { font-size: clamp(32px, 4vw, 58px); letter-spacing: -.04em; line-height: 1; }
+.voce p { margin-top: 18px; max-width: 34ch; }
+.ritaglio { display: none; position: relative; overflow: hidden; margin-top: 26px; }
+.ritaglio img { position: absolute; left: 0; width: 100%; }
+
+/* Per chi */
+.chi { padding: 0; }
+.fascia .dentro { display: grid; grid-template-columns: 7fr 5fr; gap: 40px 7vw; align-items: center; padding-top: clamp(64px, 8vw, 112px); padding-bottom: clamp(64px, 8vw, 112px); }
+.fascia h2 { margin: 12px 0 28px; }
+.fascia h3 { letter-spacing: -.02em; }
+.fascia p { max-width: 44ch; }
+.fascia ul { padding: 0; list-style: none; margin-top: 30px; max-width: 48ch; }
+.fascia li { border-top: 1.5px solid; padding: 13px 0; font-weight: 700; }
+.fascia .oggetto { justify-self: center; width: 100%; max-width: 440px; }
+.widget { border-radius: 13%/13%; box-shadow: 0 22px 44px -20px rgb(18 17 15 / .55); }
+.widget.largo { border-radius: 6.2%/13.2%; }
+.fascia .widget:not(.largo) { max-width: 270px; margin: 0 auto; }
+.blu { background: var(--blu); color: #fff; }
+
+.attitudini { padding: var(--sopra) 0; }
+.griglia { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 7vw; margin-top: 60px; }
+.griglia article { border-top: 1.5px solid; padding: 20px 0 44px; }
+.griglia p { margin-top: 14px; max-width: 46ch; }
+
+/* Ovunque */
+.muro { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(14px, 1.8vw, 24px); margin: 60px 0 72px; }
+.muro .largo { grid-column: span 2; }
+.muro img { width: 100%; }
+.modi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 40px; }
+.modi div { border-top: 1.5px solid; padding: 16px 0 28px; }
+.modi dt { font-weight: 700; font-size: 21px; letter-spacing: -.02em; }
+.modi dd { margin: 6px 0 0; }
+
+/* Moneta */
+.moneta { display: grid; grid-template-columns: 1fr 1fr; gap: 48px 8vw; align-items: center; }
+.moneta > svg { width: min(100%, 420px); justify-self: center; filter: drop-shadow(0 26px 34px rgb(18 17 15 / .3)); }
+.moneta p { margin-top: 24px; max-width: 40ch; }
+fieldset { border: 0; border-top: 1.5px solid; padding: 14px 0 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+fieldset:first-of-type { margin-top: 34px; }
+legend { float: left; width: 84px; font-weight: 700; }
+.tinta { position: relative; width: 44px; height: 44px; }
+.tinta input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; }
+.tinta span { display: block; width: 100%; height: 100%; border: 7px solid var(--giallo); border-radius: 50%; background: var(--c); pointer-events: none; }
+.tinta input:checked + span { border-width: 4px; box-shadow: 0 0 0 3px var(--nero); }
+.tinta input:focus-visible + span { box-shadow: 0 0 0 5px var(--nero); }
+#occhi { transform-box: fill-box; transform-origin: center; animation: palpebre 5.5s infinite; }
+@keyframes palpebre { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } }
+
+/* Privacy e prezzi */
+.patti { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 7vw; }
+.patti ul { list-style: none; padding: 0; }
+.patti li { border-top: 1.5px solid; padding: 16px 0 22px; }
+.patti li strong { display: block; font-size: 23px; letter-spacing: -.02em; }
+.piani { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 60px; border: 1.5px solid; }
+.piano { padding: 28px clamp(18px, 2.4vw, 34px) 34px; display: flex; flex-direction: column; }
+.piano + .piano { border-left: 1.5px solid; }
+.piano .cifre { height: clamp(60px, 7vw, 92px); color: inherit; margin: 28px 0 8px; }
+.piano .ora { margin-top: auto; padding-top: 26px; font-weight: 700; font-size: 1.4em; }
+#prezzi h2 + p { margin-top: 24px; }
+.piano ul { list-style: none; padding: 0; margin-top: 26px; }
+.piano li { border-top: 1.5px solid; padding: 11px 0; }
+.nota { margin-top: 22px; font-size: 16px; }
+
+/* Domande */
+.domande { display: grid; grid-template-columns: 5fr 7fr; gap: 40px 7vw; }
+details { border-top: 1.5px solid; }
+details:last-child { border-bottom: 1.5px solid; }
+summary { cursor: pointer; padding: 20px 0; font-weight: 700; font-size: 21px; letter-spacing: -.02em; list-style: none; display: flex; justify-content: space-between; gap: 20px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-size: 28px; line-height: 1; }
+details[open] summary::after { content: "\2212"; }
+details p { padding: 0 48px 24px 0; max-width: 58ch; }
+
+.finale { padding-bottom: 0; }
+.finale p { margin-top: 28px; max-width: 34ch; }
+.finale svg { display: block; width: min(560px, 82%); margin: 64px auto 0; }
+footer { background: var(--nero); color: var(--carta); padding: 34px 0; font-size: 16px; }
+footer .dentro { display: flex; flex-wrap: wrap; gap: 10px 32px; justify-content: space-between; }
+footer strong { font-size: 20px; letter-spacing: -.04em; }
+
+@media (max-width: 900px) {
+  .testata .dentro { gap: 20px; }
+  .testata a:not(.nome) { display: none; }
+  .testata a.resta { display: block; }
+  .apertura .dentro, .lettera, .conto, .fascia .dentro, .moneta, .patti, .domande { grid-template-columns: 1fr; }
+  .apertura .testo { padding: 56px 0 0; }
+  .apertura .telefono { width: min(78%, 330px); margin: 24px auto -210px; }
+  .tentativi, .modi, .piani, .griglia { grid-template-columns: 1fr; }
+  .piano + .piano { border-left: 0; border-top: 1.5px solid; }
+  .gesto { grid-template-columns: 1fr 1fr; gap: 40px 16px; }
+  .gesto > div:first-child { grid-column: 1 / -1; }
+  .gesto .telefono { border-radius: 30px; padding: 5px; }
+  .gesto .schermo { border-radius: 25px; inset: 5px; }
+  .gesto .telefono::after { top: 3%; }
+  .gesto .telefono + .telefono { margin-top: 48px; }
+  .leggere { grid-template-columns: 1fr; margin-top: 24px; }
+  .leggere .fermo { display: none; }
+  .voce { min-height: 0; padding: 40px 0; }
+  .ritaglio { display: block; }
+  .muro { grid-template-columns: 1fr 1fr; }
+  .muro .widget:not(.largo) { order: -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  #scorri { transition: none; }
+  #occhi { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="testata"><div class="dentro">
+  <a class="nome" href="#inizio">facevalue</a>
+  <a href="#come">Come funziona</a>
+  <a href="#grafici">I grafici</a>
+  <a href="#chi">Per chi è</a>
+  <a class="resta" href="#prezzi">Prezzi</a>
+</div></header>
+
+<main>
+<section class="apertura rosso" id="inizio"><div class="dentro">
+  <div class="testo">
+    <h1>I soldi c’erano. Poi?</h1>
+    <p class="grande">facevalue è l’app per iPhone che ti fa segnare una spesa in pochi secondi e ti fa vedere dove va il tuo mese.</p>
+    <div class="azioni"><a class="bottone" href="#come">Guarda come funziona</a></div>
+  </div>
+  <div class="telefono"><div class="schermo"><img src="img/inserimento.webp" width="804" height="1748" alt="La schermata di inserimento: 4,50 euro, categoria Bar, luogo Bar Centrale"></div></div>
+</div></section>
+
+<section><div class="dentro lettera">
+  <h2>Non è l’affitto a fregarti.</h2>
+  <div class="corpo grande">
+    <p>L’affitto lo sai. La bolletta la vedi arrivare. Le spese grandi te le ricordi tutte.</p>
+    <p>Poi ci sono le altre. Il caffè, il panino preso al volo, il parcheggio, l’abbonamento che eri sicuro di aver disdetto. Prese una per una non contano niente, quindi non ne ricordi nessuna.</p>
+    <p>Il 20 del mese apri la banca, trovi meno di quello che pensavi e non sai spiegarti perché.</p>
+    <p><strong>Ti mancano i numeri. E quelli si trovano.</strong></p>
+  </div>
+</div></section>
+
+<section class="nero"><div class="dentro">
+  <h2>Prova con una tua abitudine.</h2>
+  <div class="conto">
+    <div>
+      <label for="quanto">Ogni volta spendo <output id="oQuanto" for="quanto">3,50 €</output></label>
+      <input type="range" id="quanto" min="0.5" max="20" step="0.5" value="3.5">
+      <label for="volte">Volte a settimana <output id="oVolte" for="volte">5</output></label>
+      <input type="range" id="volte" min="1" max="14" value="5">
+      <p>Magari ne vale la pena, e te la tieni stretta. Ma ora lo decidi tu.</p>
+    </div>
+    <div>
+      <p class="esito grande">In un anno fanno, in euro:</p>
+      <svg class="cifre" id="anno" data-cifre="910" role="img" aria-label="910 euro"></svg>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="dentro">
+  <h2>Ci hai già provato. È durata due settimane.</h2>
+  <div class="tentativi">
+    <div><h3>Il foglio di calcolo</h3><p>Funziona, finché sei alla scrivania. Ma le spese le fai in piedi, in coda, con una mano sola. La sera ne hai già dimenticate tre.</p></div>
+    <div><h3>L’app della banca</h3><p>Ti mostra una lista di nomi che spesso non riconosci. Dei contanti non sa niente, e i conti restano da fare a te.</p></div>
+    <div><h3>L’app di finanza</h3><p>Conti da collegare, obiettivi, menu, pagine di impostazioni. Tutto questo per scrivere che hai preso un caffè.</p></div>
+  </div>
+  <p class="grande chiusa">La disciplina ce l’hai. Ti serviva un gesto abbastanza corto da farlo ogni volta.</p>
+</div></section>
+
+<section class="giallo" id="come"><div class="dentro gesto">
+  <div>
+    <h2>Lo segni prima che il caffè si raffreddi.</h2>
+    <ol>
+      <li><h3>Digiti l’importo</h3><p>Apri l’app e il tastierino è già lì. Nessun menu da attraversare.</p></li>
+      <li><h3>La categoria la propone lei</h3><p>Se le dai il permesso, riconosce il bar o il distributore in cui sei. Altrimenti parte dall’importo. Se sbaglia, fai scorrere la ruota.</p></li>
+      <li><h3>Registri</h3><p>Una spunta verde e la schermata torna a zero, pronta per la prossima.</p></li>
+    </ol>
+  </div>
+  <div class="telefono"><div class="schermo"><img src="img/inserimento.webp" width="804" height="1748" loading="lazy" alt="Importo digitato con la categoria Bar già proposta"></div></div>
+  <div class="telefono"><div class="schermo"><img src="img/ruota.webp" width="804" height="1748" loading="lazy" alt="La ruota per cambiare categoria"></div></div>
+</div></section>
+
+<section id="grafici"><div class="dentro">
+  <h2>Poi arriva la parte bella: capirci qualcosa.</h2>
+  <div class="leggere">
+    <div class="fermo"><div class="telefono"><div class="schermo" style="background:linear-gradient(var(--giallo) 50%,var(--carta) 50%)">
+      <img id="scorri" src="img/lettura.webp" width="804" height="7400" alt="La schermata Lettura con i grafici del mese, con dati di esempio">
+      <img class="barra" src="img/barra.webp" width="804" height="182" alt="">
+    </div></div></div>
+    <div id="voci">
+      <article class="voce" data-y="0" data-h="1085"><h3>Il mese in un numero</h3><p class="grande">Il totale, una barra per ogni giorno e le categorie in ordine di peso. Tocchi un giorno e vedi solo quello.</p></article>
+      <article class="voce" data-y="1949" data-h="855"><h3>Stai correndo più del mese scorso?</h3><p class="grande">La linea rossa sei tu adesso, quella grigia sei tu un mese fa. Sotto, la cifra a cui chiudi se continui così.</p></article>
+      <article class="voce" data-y="2809" data-h="828"><h3>Ogni categoria occupa lo spazio che ti costa</h3><p class="grande">Il blocco più grande è quello da guardare per primo. Lo capisci prima di aver letto una cifra.</p></article>
+      <article class="voce" data-y="3642" data-h="818"><h3>I giorni che pesano saltano fuori</h3><p class="grande">Un quadrato per giorno, grande quanto hai speso. In giallo il più caro. I puntini sono i giorni a zero.</p></article>
+      <article class="voce" data-y="4465" data-h="548"><h3>Le piccole spese, tutte in fila</h3><p class="grande">Un punto per ogni spesa. Quelle rosse stanno sotto i 10 €: scopri quante sono e quanto fanno insieme.</p></article>
+      <article class="voce" data-y="5018" data-h="840"><h3>I posti in cui torni sempre</h3><p class="grande">Una tacca per ogni visita e il totale lasciato alla cassa. Il tuo bar di fiducia potrebbe sorprenderti.</p></article>
+      <article class="voce" data-y="5863" data-h="732"><h3>Il tuo giorno debole</h3><p class="grande">La media di ogni giorno della settimana. Di solito uno stacca tutti gli altri.</p></article>
+      <article class="voce" data-y="6600" data-h="795"><h3>Un anno intero in una schermata</h3><p class="grande">Dodici mesi a confronto e un quadratino per ogni giorno. Più è acceso, più hai speso.</p></article>
+    </div>
+  </div>
+</div></section>
+
+<section class="chi" id="chi">
+  <div class="attitudini giallo"><div class="dentro">
+    <h2>In quale di queste ti riconosci?</h2>
+    <div class="griglia">
+      <article><h3>Guardi il conto di continuo</h3><p>Il saldo ti dice quanto è rimasto, non perché. Così lo riapri il giorno dopo, con la stessa ansia.</p><p class="con"><strong>Con facevalue</strong> vedi cosa lo ha fatto scendere, giorno per giorno.</p></article>
+      <article><h3>Non capisci dove finiscono i soldi</h3><p>Non ricordi spese importanti, eppure a fine mese manca sempre qualcosa.</p><p class="con"><strong>Con facevalue</strong> ogni categoria occupa lo spazio che ti costa. La risposta è il blocco più grande.</p></article>
+      <article><h3>Il conto preferisci non aprirlo</h3><p>Temi la cifra che potresti trovare, quindi rimandi. E più rimandi, più ti pesa.</p><p class="con"><strong>Con facevalue</strong> segni una spesa alla volta, e la fine del mese non ti coglie di sorpresa.</p></article>
+      <article><h3>Compri d’impulso e poi ci ripensi</h3><p>Sul momento sembra una buona idea. Il dubbio arriva dopo, quando hai già pagato.</p><p class="con"><strong>Con facevalue</strong> scopri in quali giorni e in quali posti ti succede più spesso.</p></article>
+      <article><h3>Dici sempre «dal mese prossimo»</h3><p>Vuoi mettere da parte qualcosa, ma non sai da dove tagliare e ogni mese ricominci.</p><p class="con"><strong>Con facevalue</strong> confronti questo mese con il precedente e vedi se stai andando meglio.</p></article>
+      <article><h3>Ti senti in colpa per ogni spesa</h3><p>Anche una cena fuori ti lascia il dubbio di aver esagerato.</p><p class="con"><strong>Con facevalue</strong> scegli una soglia per il mese e sai quanto ti resta da spendere con serenità.</p></article>
+    </div>
+  </div></div>
+  <div class="fascia rosso"><div class="dentro">
+    <div>
+      <h3>Per chi lavora in proprio</h3>
+      <h2>Incassi a mesi alterni. Spendi tutti i giorni.</h2>
+      <p class="grande">Quando le entrate ballano, la prima cosa da sapere è quanto ti costa un mese normale. È il numero da cui parti per fare un prezzo, accettare un lavoro o dire di no.</p>
+      <ul>
+        <li>Crei le tue categorie, per esempio «Lavoro»</li>
+        <li>Vedi a quanto chiudi il mese se continui così</li>
+        <li>Scegli una soglia e il widget ti dice quanto resta</li>
+      </ul>
+      <p class="nota">Segna le spese e basta: fatture e IVA restano al commercialista.</p>
+    </div>
+    <div class="oggetto"><img class="widget" src="img/w-budget.webp" width="510" height="510" loading="lazy" alt="Widget budget: 64% usato, restano 358 euro su 1000"></div>
+  </div></div>
+  <div class="fascia blu"><div class="dentro">
+    <div>
+      <h3>Per chi studia</h3>
+      <h2>Il budget finisce sempre prima del mese.</h2>
+      <p class="grande">Spritz, stampe, treno per tornare a casa, cena divisa in sei. Nessuna spesa è folle. È la somma che ti lascia a pasta in bianco dal 23.</p>
+      <ul>
+        <li>Inserisci tutte le spese che vuoi, senza limiti</li>
+        <li>Vedi quanto pesano quelle sotto i 10 €</li>
+        <li>Un promemoria la sera, se vuoi, all’ora che scegli tu</li>
+      </ul>
+    </div>
+    <div class="oggetto"><img class="widget" src="img/w-categorie.webp" width="510" height="510" loading="lazy" alt="Widget con le cinque categorie in cui si spende di più"></div>
+  </div></div>
+  <div class="fascia"><div class="dentro">
+    <div>
+      <h3>Per chi manda avanti una casa</h3>
+      <h2>Una casa costa più delle sue bollette.</h2>
+      <p class="grande">C’è il supermercato, il detersivo, la lampadina, l’idraulico, la farmacia. Li paghi in posti diversi e in giorni diversi, e nessuno ti fa mai il totale.</p>
+      <ul>
+        <li>Casa, Alimentari e Salute separati, ognuno con il suo peso</li>
+        <li>Affitto e bollette segnati in anticipo, con la loro data</li>
+        <li>I negozi in cui lasci di più, in classifica</li>
+      </ul>
+    </div>
+    <div class="oggetto"><img class="widget largo" src="img/w-luoghi.webp" width="1092" height="510" loading="lazy" alt="Widget con i cinque luoghi in cui si spende di più"></div>
+  </div></div>
+</section>
+
+<section class="nero"><div class="dentro">
+  <h2>Non devi nemmeno cercare l’app.</h2>
+  <div class="muro">
+    <img class="widget" src="img/w-oggi.webp" width="510" height="510" loading="lazy" alt="Widget con il totale di oggi">
+    <img class="widget largo" src="img/w-mese.webp" width="1092" height="510" loading="lazy" alt="Widget con oggi e il grafico del mese">
+    <img class="widget largo" src="img/w-settimana.webp" width="1092" height="510" loading="lazy" alt="Widget con la settimana e i luoghi">
+    <img class="widget" src="img/w-categorie.webp" width="510" height="510" loading="lazy" alt="Widget con le categorie principali">
+  </div>
+  <dl class="modi">
+    <div><dt>Con la voce</dt><dd>«Ho speso su Facevalue». Siri ti chiede la spesa, tu dici «12 euro, bar, ieri» e trovi tutto compilato.</dd></div>
+    <div><dt>Con il tasto Azione</dt><dd>Una pressione e sei sul tastierino.</dd></div>
+    <div><dt>Con due colpetti sul retro</dt><dd>Lo imposti una volta dalle impostazioni dell’iPhone.</dd></div>
+    <div><dt>Dal Centro di Controllo</dt><dd>Un pulsante per la spesa nuova, uno per dettarla.</dd></div>
+    <div><dt>Dalla schermata di blocco</dt><dd>Oggi, mese, budget, categorie e luoghi. Li leggi senza sbloccare.</dd></div>
+    <div><dt>Dalla ricerca</dt><dd>Scrivi «spesa» in Spotlight e parti da lì.</dd></div>
+    <div><dt>Dall’icona</dt><dd>La tieni premuta e scegli tra nuova spesa e riepilogo del mese.</dd></div>
+    <div><dt>In carica sul comodino</dt><dd>Con StandBy i widget restano accesi in orizzontale.</dd></div>
+    <div><dt>Con le notifiche</dt><dd>Promemoria la sera, riepilogo la domenica e il primo del mese. Solo quelle che accendi tu.</dd></div>
+  </dl>
+</div></section>
+
+<section class="giallo"><div class="dentro moneta">
+  <svg viewBox="0 0 220 220" role="img" aria-label="L’icona di facevalue: una moneta con due occhi che si affaccia da una fessura">
+    <defs>
+      <linearGradient id="chiaro" x2="0" y2="1"><stop stop-color="#fcfcfc"/><stop offset="1" stop-color="#e3e3e3"/></linearGradient>
+      <linearGradient id="scuro" x2="0" y2="1"><stop stop-color="#2b2b2b"/><stop offset="1" stop-color="#0f0f0f"/></linearGradient>
+      <linearGradient id="luce" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".24"/><stop offset=".75" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <clipPath id="fessura"><path d="M0 0h220v148H0z"/></clipPath>
+    </defs>
+    <rect id="fondo" width="220" height="220" rx="50" fill="url(#chiaro)"/>
+    <g clip-path="url(#fessura)">
+      <circle id="cerchio" cx="110" cy="108" r="62" fill="#ff5022"/><circle cx="110" cy="108" r="62" fill="url(#luce)"/>
+      <g id="occhi" fill="#fff"><circle cx="89.5" cy="96" r="7.5"/><circle cx="130.5" cy="96" r="7.5"/></g>
+    </g>
+    <rect id="barra" x="33" y="144" width="154" height="14" rx="7" fill="#242424"/>
+  </svg>
+  <div>
+    <h2>Lei ti guarda. Tu ti ricordi.</h2>
+    <p class="grande">L’icona è una moneta che si affaccia dalla fessura. Vestila come ti pare: sono 60 combinazioni, e si cambiano dalle impostazioni.</p>
+    <form id="icona"></form>
+  </div>
+</div></section>
+
+<section><div class="dentro patti">
+  <h2>I conti tuoi restano tuoi.</h2>
+  <ul>
+    <li><strong>Nessun account</strong>Non ti chiediamo email, nome o password.</li>
+    <li><strong>Nessuna banca da collegare</strong>Le spese le scrivi tu. Anche quelle in contanti.</li>
+    <li><strong>Nessuna pubblicità</strong>E nessun servizio che analizza quello che fai nell’app.</li>
+    <li><strong>Nessuno storico degli spostamenti</strong>La posizione serve solo mentre inserisci. Puoi spegnerla quando vuoi.</li>
+  </ul>
+</div></section>
+
+<section class="rosso" id="prezzi"><div class="dentro">
+  <h2>Gratis per sempre, se arrivi entro il 31&nbsp;marzo&nbsp;2027.</h2>
+  <p class="grande">Scarica facevalue entro quella data e diventi founder: tutte le funzioni per iPhone restano sbloccate, senza pagare nulla. Per chi arriva dopo ci sono i piani.</p>
+  <div class="piani">
+    <div class="piano nero"><h3>Founder</h3><svg class="cifre" data-cifre="0" role="img" aria-label="0 euro"></svg><p>euro, per sempre</p>
+      <ul><li>Spese illimitate</li><li>Grafici e storico completi</li><li>Esportazione dei dati</li><li>iCloud</li></ul></div>
+    <div class="piano"><h3>Annuale</h3><svg class="cifre" data-cifre="9,99" data-barrato role="img" aria-label="9,99 euro, prezzo barrato"></svg><p>euro all’anno, dal 1° aprile 2027</p>
+      <p class="ora">Gratis per i founder</p></div>
+    <div class="piano"><h3>Per sempre</h3><svg class="cifre" data-cifre="19,99" data-barrato role="img" aria-label="19,99 euro, prezzo barrato"></svg><p>euro una volta sola, dal 1° aprile 2027</p>
+      <p class="ora">Gratis per i founder</p></div>
+  </div>
+</div></section>
+
+<section><div class="dentro domande">
+  <h2>Prima che tu lo chieda.</h2>
+  <div>
+    <details name="domande"><summary>Devo collegare il conto in banca?</summary><p>No. Scrivi tu la spesa nel momento in cui la fai. È anche il motivo per cui te la ricordi.</p></details>
+    <details name="domande"><summary>E se una sera me ne dimentico?</summary><p>Cambi la data e la segni il giorno dopo. Puoi inserire spese passate e anche future, che entrano nei totali quando arriva il loro giorno.</p></details>
+    <details name="domande"><summary>Come divento founder?</summary><p>Scarichi facevalue dall’App Store entro il 31 marzo 2027. Non devi iscriverti né lasciare la carta: tutte le funzioni per iPhone restano sbloccate per sempre.</p></details>
+    <details name="domande"><summary>Se cambio iPhone resto founder?</summary><p>Sì, se usi lo stesso Apple Account con cui l’hai scaricata la prima volta. Vale anche se la elimini e la reinstalli.</p></details>
+    <details name="domande"><summary>Posso cambiare le categorie?</summary><p>Sì. Ne trovi 11 pronte, puoi aggiungerne 10 tue, riordinarle e nascondere quelle che non usi.</p></details>
+  </div>
+</div></section>
+
+<section class="finale rosso"><div class="dentro">
+  <h2>La prossima spesa la fai comunque. Tanto vale saperlo.</h2>
+  <p class="grande"><strong>facevalue, the Expense Tracker</strong></p>
+  <svg viewBox="24 40 172 110" aria-hidden="true"><circle cx="110" cy="108" r="62" fill="#ffd21d"/><g fill="#12110f"><circle cx="89.5" cy="96" r="7.5"/><circle cx="130.5" cy="96" r="7.5"/></g><path d="M0 144h220v20H0z" fill="#12110f"/></svg>
+</div></section>
+</main>
+
+<footer><div class="dentro"><strong>facevalue</strong><span>Un’app di Gabriele Compagni</span><span>Le schermate mostrano dati di esempio. Questo sito non usa cookie.</span><a href="privacy.html">Privacy</a></div></footer>
+
+<script>
+// Le cifre dell'app: stessi tracciati su reticolo 10 × 14.
+const TRATTI = {
+  0: ["3,1 7,1 9,3 9,11 7,13 3,13 1,11 1,3 3,1z"], 1: ["1,5 5,1 6,1 6,14"],
+  2: ["1,4 1,3 3,1 7,1 9,3 9,5 7,7 3,7 1,9 1,13 10,13"], 3: ["0,1 7,1 9,3 9,5 7,7 3,7", "7,7 9,9 9,11 7,13 0,13"],
+  4: ["7,0 1,7 1,9 10,9", "7,5 7,14"], 5: ["10,1 1,1 1,7 7,7 9,9 9,11 7,13 0,13"],
+  6: ["10,1 3,1 1,3 1,11 3,13 7,13 9,11 9,9 7,7 1,7"], 7: ["0,1 9,1 9,3 3,9 3,14"],
+  8: ["3,7 1,5 1,3 3,1 7,1 9,3 9,5 7,7 3,7 1,9 1,11 3,13 7,13 9,11 9,9 7,7"],
+  9: ["0,13 7,13 9,11 9,3 7,1 3,1 1,3 1,5 3,7 9,7"], ",": ["2,11.5 2,14 0.5,15.5"]
+};
+function cifre(svg, testo) {
+  let x = 0, d = "";
+  for (const c of testo) {
+    d += TRATTI[c].map(t => `<path transform="translate(${x})" d="M${t.replaceAll(" ", "L")}"/>`).join("");
+    x += c === "," ? 4.65 : 11.35;
+  }
+  svg.setAttribute("viewBox", `-.2 -.3 ${x - 0.9} 16.6`);
+  svg.setAttribute("preserveAspectRatio", "xMinYMid meet");
+  svg.innerHTML = `<g fill="none" stroke="currentColor" stroke-width="2.12" stroke-miterlimit="10"${"barrato" in svg.dataset ? ' opacity=".45"' : ""}>${d}</g>`;
+  if ("barrato" in svg.dataset) svg.innerHTML += `<path d="M0 11L${x - 1.4} 3" fill="none" stroke="currentColor" stroke-width="1.6"/>`;
+}
+document.querySelectorAll("[data-cifre]").forEach(s => cifre(s, s.dataset.cifre));
+
+const $ = id => document.getElementById(id);
+function conto() {
+  const q = +$("quanto").value, v = +$("volte").value, tot = String(Math.round(q * v * 52));
+  $("oQuanto").value = q.toFixed(2).replace(".", ",") + " €";
+  $("oVolte").value = v;
+  cifre($("anno"), tot);
+  $("anno").setAttribute("aria-label", tot + " euro");
+}
+$("quanto").oninput = $("volte").oninput = conto;
+conto();
+
+// Grafici: il telefono si porta sul grafico di cui si parla; su schermi stretti si vede il ritaglio.
+const ALTA = 7400, voci = [...document.querySelectorAll(".voce")];
+for (const v of voci) {
+  const { y, h } = v.dataset, r = document.createElement("div");
+  r.className = "ritaglio";
+  r.style.aspectRatio = `804 / ${h}`;
+  r.innerHTML = `<img src="img/lettura.webp" alt="" loading="lazy" style="top:${-y / h * 100}%">`;
+  v.append(r);
+}
+function segui() {
+  const v = voci.findLast(v => v.getBoundingClientRect().top <= innerHeight / 2) || voci[0];
+  $("scorri").style.transform = `translateY(${-(v.dataset.y - 130) / ALTA * 100}%)`;
+}
+addEventListener("scroll", segui, { passive: true });
+addEventListener("scrollend", segui);
+addEventListener("resize", segui);
+segui();
+
+// L'icona da comporre, con gli stessi colori dell'app.
+const COLORI = { arancio: "#ff5022", blu: "#0053d6", verde: "#148057", viola: "#7a4dc2", rosa: "#db3370" };
+const scelte = {
+  cerchio: COLORI, barra: { base: "linear-gradient(90deg,#242424 50%,#fff 50%)", ...COLORI },
+  fondo: { chiaro: "#f1f1f1", scuro: "#1c1c1c" }
+};
+$("icona").innerHTML = Object.entries(scelte).map(([gruppo, voci]) =>
+  `<fieldset><legend>${gruppo[0].toUpperCase() + gruppo.slice(1)}</legend>` + Object.entries(voci).map(([n, c], i) =>
+    `<label class="tinta" title="${n}"><input type="radio" name="${gruppo}" value="${n}" aria-label="${n}"${i ? "" : " checked"}><span style="--c:${c}"></span></label>`).join("") + "</fieldset>").join("");
+$("icona").onchange = () => {
+  const s = new FormData($("icona")), scuro = s.get("fondo") === "scuro";
+  $("cerchio").setAttribute("fill", COLORI[s.get("cerchio")]);
+  $("barra").setAttribute("fill", COLORI[s.get("barra")] || (scuro ? "#fff" : "#242424"));
+  $("fondo").setAttribute("fill", scuro ? "url(#scuro)" : "url(#chiaro)");
+};
+$("icona").onsubmit = e => e.preventDefault();
+
+// Una domanda aperta alla volta, anche nei browser che non lo fanno da soli.
+const domande = [...document.querySelectorAll("details")];
+domande.forEach(d => d.addEventListener("toggle", () => {
+  if (d.open) domande.forEach(altra => { if (altra !== d) altra.open = false; });
+}));
+</script>
+</body>
+</html>
